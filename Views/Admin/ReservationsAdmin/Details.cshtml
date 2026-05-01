@@ -1,0 +1,41 @@
+﻿@model reservationhotel.Models.Reservation
+@{ ViewData["Title"] = $"Réservation #{Model.Id}"; Layout = "_AdminLayout"; }
+
+<h3>Réservation #@Model.Id</h3>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header bg-dark text-white">Client</div>
+            <div class="card-body">
+                @if (ViewBag.User != null)
+                {
+                    var u = (reservationhotel.Models.User)ViewBag.User;
+                    <p><strong>@u.NomComplet</strong></p>
+                    <p>@u.Email — @u.Telephone</p>
+                }
+                else { <p class="text-muted">Utilisateur non trouvé</p> }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-dark text-white">Détails</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-5">Hôtel</dt><dd class="col-7">@(Model.Chambre?.Hotel?.Nom ?? "—")</dd>
+                    <dt class="col-5">Chambre</dt><dd class="col-7">N°@(Model.Chambre?.Numero) — @(Model.Chambre?.Type)</dd>
+                    <dt class="col-5">Arrivée</dt><dd class="col-7">@Model.DateArrivee.ToString("dd/MM/yyyy")</dd>
+                    <dt class="col-5">Départ</dt><dd class="col-7">@Model.DateDepart.ToString("dd/MM/yyyy")</dd>
+                    <dt class="col-5">Nuits</dt><dd class="col-7">@Model.NombreNuits</dd>
+                    <dt class="col-5">Montant</dt><dd class="col-7 fw-bold">@Model.MontantTotal.ToString("F2") DT</dd>
+                    <dt class="col-5">Statut</dt><dd class="col-7"><span class="badge @(Model.Statut == reservationhotel.Models.StatutReservation.Confirmee ? "bg-success" : "bg-danger")">@Model.Statut</span></dd>
+                    @if (!string.IsNullOrEmpty(Model.Observations))
+                    {
+                        <dt class="col-5">Observations</dt><dd class="col-7">@Model.Observations</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+<a href="/Admin/ReservationsAdmin/Index" class="btn btn-secondary mt-3">← Retour</a>

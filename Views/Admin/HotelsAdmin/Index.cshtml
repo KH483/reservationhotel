@@ -1,0 +1,28 @@
+@model List<reservationhotel.Models.Hotel>
+@{ ViewData["Title"] = "Hôtels"; Layout = "_AdminLayout"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Hôtels</h3>
+    <a href="/Admin/HotelsAdmin/Create" class="btn btn-primary">+ Ajouter</a>
+</div>
+<table class="table table-hover bg-white shadow-sm rounded">
+    <thead class="table-dark">
+        <tr><th>Nom</th><th>Ville</th><th>Étoiles</th><th>Description</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var h in Model)
+    {
+        <tr>
+            <td>@h.Nom</td>
+            <td>@h.Ville</td>
+            <td>@string.Concat(Enumerable.Repeat("⭐", h.Etoiles))</td>
+            <td class="text-muted small">@h.Description</td>
+            <td>
+                <a href="/Admin/HotelsAdmin/Edit/@h.Id" class="btn btn-sm btn-outline-primary">Modifier</a>
+                <a href="/Admin/TarifsAdmin" class="btn btn-sm btn-outline-info" title="Services communs à tous les hôtels">Services</a>
+                <a href="/Admin/HotelsAdmin/Delete/@h.Id" class="btn btn-sm btn-outline-danger">Supprimer</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

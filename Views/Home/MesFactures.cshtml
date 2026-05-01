@@ -1,0 +1,98 @@
+﻿@model List<reservationhotel.Models.Facture>
+@{
+    ViewData["Title"] = "Mes factures";
+    Layout = "_Layout";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Mes factures</h2>
+    @if (Model.Any())
+    {
+        <span class="text-muted small">
+            Total TTC : <strong class="text-primary">@Model.Sum(f => f.MontantTTC).ToString("F2") DT</strong>
+            &nbsp;|&nbsp; Payées : <strong class="text-success">@Model.Count(f => f.EstPayee) / @Model.Count</strong>
+        </span>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Aucune facture. <a asp-action="Index" class="alert-link">Parcourir les hôtels</a>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+    @foreach (var f in Model)
+    {
+        var res = f.Reservation;
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header d-flex justify-content-between align-items-center
+                    @(f.EstPayee ? "bg-success text-white" : "bg-warning text-dark")">
+                    <span class="fw-bold">Facture #@f.Id</span>
+                    <span class="badge @(f.EstPayee ? "bg-light text-success" : "bg-dark")">
+                        @(f.EstPayee ? "Payée" : "En attente")
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-2">
+                        <div class="col-6">
+                            <small class="text-muted d-block">Hôtel</small>
+                            <strong>@(res?.Chambre?.Hotel?.Nom ?? "—")</strong>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">Chambre</small>
+                            <strong>N°@(res?.Chambre?.Numero ?? "—") — @(res?.Chambre?.Type.ToString() ?? "")</strong>
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-6">
+                            <small class="text-muted d-block">Arrivée</small>
+                            @(res?.DateArrivee.ToString("dd/MM/yyyy") ?? "—")
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">Départ</small>
+                            @(res?.DateDepart.ToString("dd/MM/yyyy") ?? "—")
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-6">
+                            <small class="text-muted d-block">Nuits</small>
+                            @(res?.NombreNuits.ToString() ?? "—") nuit(s)
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">Date émission</small>
+                            @f.DateEmission.ToString("dd/MM/yyyy")
+                        </div>
+                    </div>
+                    <hr class="my-2" />
+                    <div class="d-flex justify-content-between align-items-end">
+                        <div>
+                            <small class="text-muted">HT : @f.MontantHT.ToString("F2") DT</small><br />
+                            <small class="text-muted">TVA (@((f.TVA * 100).ToString("F0"))%) : @((f.MontantHT * f.TVA).ToString("F2")) DT</small>
+                        </div>
+                        <div class="text-end">
+                            <small class="text-muted d-block">Total TTC</small>
+                            <span class="fs-3 fw-bold text-primary">@f.MontantTTC.ToString("F2") DT</span>
+                        </div>
+                    </div>
+                    @if (!f.EstPayee)
+                    {
+                        <div class="alert alert-warning py-1 mt-2 mb-0 small">
+                            En attente de confirmation du paiement par l'administration.
+                        </div>
+                    }
+                </div>
+                <div class="card-footer bg-transparent">
+                    <a href="/Home/TelechargerFacturePdf/@f.Id"
+                       class="btn btn-danger w-100 fw-bold">
+                        Télécharger la facture PDF
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+    </div>
+}

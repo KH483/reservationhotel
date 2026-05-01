@@ -1,0 +1,159 @@
+@{
+    ViewData["Title"] = "Gestion des tarifs";
+    Layout = "_AdminLayout";
+    var prixChambres   = (List<reservationhotel.Models.PrixChambre>)ViewBag.PrixChambres;
+    var servicesClient = (List<reservationhotel.Models.ServiceClient>)ViewBag.ServicesClient;
+    var reductions     = (List<reservationhotel.Models.RegleReduction>)ViewBag.Reductions;
+}
+
+<h3 class="mb-4">Gestion des tarifs</h3>
+
+<!-- Prix de base par type de chambre -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-dark text-white d-flex justify-content-between">
+        <span>🛏️ Prix de base par type de chambre</span>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-secondary">
+                <tr><th>Type</th><th>Description</th><th>Prix / nuit (DT)</th><th></th></tr>
+            </thead>
+            <tbody>
+            @foreach (var p in prixChambres)
+            {
+                <tr>
+                    <td><span class="badge bg-info text-dark fs-6">@p.TypeChambre</span></td>
+                    <td>@p.Description</td>
+                    <td class="fw-bold text-primary">@p.PrixBase.ToString("F2") DT</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary"
+                            onclick="editPrix(@p.Id, @p.PrixBase.ToString("F2", System.Globalization.CultureInfo.InvariantCulture), '@p.Description')">
+                            Modifier
+                        </button>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Services à la carte -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-dark text-white d-flex justify-content-between">
+        <span>🛎️ Services à la carte — appliqués à <strong>tous les hôtels</strong></span>
+        <a href="/Admin/TarifsAdmin/CreateService" class="btn btn-sm btn-light">+ Ajouter</a>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-secondary">
+                <tr><th>Icône</th><th>Service</th><th>Description</th><th>Prix/nuit</th><th>Actif</th><th></th></tr>
+            </thead>
+            <tbody>
+            @foreach (var s in servicesClient)
+            {
+                <tr class="@(s.Actif ? "" : "table-light text-muted")">
+                    <td class="fs-4">@s.Icone</td>
+                    <td><strong>@s.Nom</strong></td>
+                    <td class="small">@s.Description</td>
+                    <td class="fw-bold @(s.PrixParNuit == 0 ? "text-success" : "text-primary")">
+                        @(s.PrixParNuit == 0 ? "Inclus" : $"{s.PrixParNuit:F2} DT")
+                    </td>
+                    <td>
+                        <span class="badge @(s.Actif ? "bg-success" : "bg-secondary")">
+                            @(s.Actif ? "Actif" : "Inactif")
+                        </span>
+                    </td>
+                    <td class="text-nowrap">
+                        <a href="/Admin/TarifsAdmin/EditService/@s.Id" class="btn btn-sm btn-outline-primary">Modifier</a>
+                        <form method="post" action="/Admin/TarifsAdmin/DeleteService/@s.Id" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                onclick="return confirm('Supprimer ?')">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Règles de réduction -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-dark text-white d-flex justify-content-between">
+        <span>🎁 Réductions séjour long</span>
+        <a href="/Admin/TarifsAdmin/CreateReduction" class="btn btn-sm btn-light">+ Ajouter</a>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-secondary">
+                <tr><th>Nuits minimum</th><th>Réduction</th><th>Description</th><th>Actif</th><th></th></tr>
+            </thead>
+            <tbody>
+            @foreach (var r in reductions)
+            {
+                <tr>
+                    <td><strong>≥ @r.NuitsMin nuits</strong></td>
+                    <td><span class="badge bg-success fs-6">-@r.PourcentageReduction %</span></td>
+                    <td class="text-muted small">@r.Description</td>
+                    <td><span class="badge @(r.Actif ? "bg-success" : "bg-secondary")">@(r.Actif ? "Actif" : "Inactif")</span></td>
+                    <td class="text-nowrap">
+                        <a href="/Admin/TarifsAdmin/EditReduction/@r.Id" class="btn btn-sm btn-outline-primary">Modifier</a>
+                        <form method="post" action="/Admin/TarifsAdmin/DeleteReduction/@r.Id" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                onclick="return confirm('Supprimer ?')">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal modifier prix chambre -->
+<div class="modal fade" id="modalPrix" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" id="formPrix">
+                @Html.AntiForgeryToken()
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title">Modifier le prix</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Prix de base (DT/nuit)</label>
+                        <input type="number" name="prixBase" id="inputPrix" class="form-control"
+                               step="0.01" min="0" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <input type="text" name="description" id="inputDesc" class="form-control" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function editPrix(id, prix, desc) {
+    document.getElementById('formPrix').action = '/Admin/TarifsAdmin/UpdatePrix';
+    document.querySelector('#formPrix input[name="id"]')?.remove();
+    const hidden = document.createElement('input');
+    hidden.type = 'hidden'; hidden.name = 'id'; hidden.value = id;
+    document.getElementById('formPrix').prepend(hidden);
+    document.getElementById('inputPrix').value = prix;
+    document.getElementById('inputDesc').value = desc;
+    new bootstrap.Modal(document.getElementById('modalPrix')).show();
+}
+</script>
+}

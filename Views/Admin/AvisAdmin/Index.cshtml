@@ -1,0 +1,42 @@
+@model List<reservationhotel.Models.Avis>
+@{ ViewData["Title"] = "Avis clients"; Layout = "_AdminLayout"; }
+
+<h3 class="mb-3">Avis clients (@Model.Count)</h3>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Aucun avis pour le moment.</div>
+}
+else
+{
+    <table class="table table-hover bg-white shadow-sm rounded">
+        <thead class="table-dark">
+            <tr><th>Hôtel</th><th>Client</th><th>Note</th><th>Commentaire</th><th>Date</th><th></th></tr>
+        </thead>
+        <tbody>
+        @foreach (var a in Model)
+        {
+            <tr>
+                <td><strong>@(a.Hotel?.Nom ?? "—")</strong></td>
+                <td>@(a.User?.NomComplet ?? "—")</td>
+                <td>
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <span style="color:@(i <= a.Note ? "#f59e0b" : "#d1d5db")">★</span>
+                    }
+                    <small class="text-muted">(@a.Note/5)</small>
+                </td>
+                <td class="small">@a.Commentaire</td>
+                <td><small>@a.DateAvis.ToString("dd/MM/yyyy")</small></td>
+                <td>
+                    <form method="post" action="/Admin/AvisAdmin/Supprimer/@a.Id">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                            onclick="return confirm('Supprimer cet avis ?')">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

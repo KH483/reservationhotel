@@ -1,0 +1,47 @@
+@model List<reservationhotel.Models.Saison>
+@{ ViewData["Title"] = "Saisons"; Layout = "_AdminLayout"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Saisons tarifaires</h3>
+    <a href="/Admin/SaisonsAdmin/Create" class="btn btn-primary">+ Ajouter</a>
+</div>
+
+<div class="alert alert-info small">
+    Le coefficient multiplie le prix de base de la chambre.
+    Ex : coefficient <strong>1.5</strong> = prix × 1.5 en haute saison.
+    Les services de l'hôtel s'ajoutent en supplément par nuit.
+</div>
+
+<table class="table table-hover bg-white shadow-sm rounded">
+    <thead class="table-dark">
+        <tr><th>Nom</th><th>Type</th><th>Début</th><th>Fin</th><th>Coefficient</th><th>Effet</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var s in Model)
+    {
+        string badgeClass = s.Type == reservationhotel.Models.TypeSaison.HauteS ? "bg-danger"
+                          : s.Type == reservationhotel.Models.TypeSaison.MoyenneS ? "bg-warning text-dark"
+                          : "bg-success";
+        <tr>
+            <td><strong>@s.Nom</strong></td>
+            <td><span class="badge @badgeClass">@s.Type</span></td>
+            <td>@s.DebutMMdd</td>
+            <td>@s.FinMMdd</td>
+            <td class="fw-bold">× @s.Coefficient.ToString("F2")</td>
+            <td class="text-muted small">
+                @if (s.Coefficient > 1) { <span class="text-danger">+@(((s.Coefficient - 1) * 100).ToString("F0"))%</span> }
+                else if (s.Coefficient < 1) { <span class="text-success">-@(((1 - s.Coefficient) * 100).ToString("F0"))%</span> }
+                else { <span>Prix normal</span> }
+            </td>
+            <td class="text-nowrap">
+                <a href="/Admin/SaisonsAdmin/Edit/@s.Id" class="btn btn-sm btn-outline-primary">Modifier</a>
+                <form method="post" action="/Admin/SaisonsAdmin/Delete/@s.Id" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                        onclick="return confirm('Supprimer cette saison ?')">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

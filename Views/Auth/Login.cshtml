@@ -1,0 +1,34 @@
+@{
+    ViewData["Title"] = "Connexion";
+    Layout = "_Layout";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white text-center py-3">
+                <h4 class="mb-0">🔐 Connexion</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" asp-action="Login">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" required autofocus />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mot de passe</label>
+                        <input type="password" name="password" class="form-control" required />
+                    </div>
+                    <button type="submit" class="btn btn-dark w-100">Se connecter</button>
+                </form>
+                <hr />
+                <p class="text-center mb-0">Pas encore de compte ? <a asp-action="Register">S'inscrire</a></p>
+                <p class="text-center text-muted small mt-2">Admin : admin@hotel.com / Admin123!</p>
+            </div>
+        </div>
+    </div>
+</div>

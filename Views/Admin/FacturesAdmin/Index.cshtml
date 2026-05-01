@@ -1,0 +1,105 @@
+﻿@model List<reservationhotel.Models.Facture>
+@{ ViewData["Title"] = "Factures"; Layout = "_AdminLayout"; }
+
+<h3 class="mb-3">Gestion des factures</h3>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card text-center p-3 border-primary">
+            <h6 class="text-muted">Total TTC</h6>
+            <p class="h4 fw-bold text-primary">@ViewBag.TotalTTC.ToString("F2") DT</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center p-3 border-success">
+            <h6 class="text-muted">Encaissé</h6>
+            <p class="h4 fw-bold text-success">@ViewBag.Encaisse.ToString("F2") DT</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center p-3 border-warning">
+            <h6 class="text-muted">Payées / Total</h6>
+            <p class="h4 fw-bold text-warning">@ViewBag.NbPayees / @Model.Count</p>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Aucune facture pour le moment.</div>
+}
+else
+{
+    <div class="table-responsive">
+    <table class="table table-hover bg-white shadow-sm rounded align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th>
+                <th>Client</th>
+                <th>Hôtel</th>
+                <th>Chambre</th>
+                <th>Arrivée</th>
+                <th>Départ</th>
+                <th>Nuits</th>
+                <th>Montant HT</th>
+                <th>Total TTC</th>
+                <th>Émission</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var f in Model)
+        {
+            var users = (Dictionary<int, string>)ViewBag.Users;
+            var res   = f.Reservation;
+            string userName = res?.UserId.HasValue == true && users.ContainsKey(res.UserId!.Value)
+                ? users[res.UserId.Value] : "—";
+
+            <tr>
+                <td class="fw-bold">#@f.Id</td>
+                <td>@userName</td>
+                <td>@(res?.Chambre?.Hotel?.Nom ?? "—")</td>
+                <td>
+                    N°@(res?.Chambre?.Numero ?? "?")
+                    <small class="text-muted d-block">@(res?.Chambre?.Type.ToString())</small>
+                </td>
+                <td>@(res?.DateArrivee.ToString("dd/MM/yyyy") ?? "—")</td>
+                <td>@(res?.DateDepart.ToString("dd/MM/yyyy") ?? "—")</td>
+                <td>@(res?.NombreNuits.ToString() ?? "—")</td>
+                <td>@f.MontantHT.ToString("F2") DT</td>
+                <td class="fw-bold text-primary">@f.MontantTTC.ToString("F2") DT</td>
+                <td><small>@f.DateEmission.ToString("dd/MM/yyyy")</small></td>
+                <td>
+                    @if (f.EstPayee)
+                    {
+                        <span class="badge bg-success">Payée</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">En attente</span>
+                    }
+                </td>
+                <td class="text-nowrap">
+                    @if (!f.EstPayee)
+                    {
+                        <form method="post" action="/Admin/FacturesAdmin/Payer" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@f.Id" />
+                            <button type="submit" class="btn btn-sm btn-success"
+                                onclick="return confirm('Confirmer le paiement ?')">
+                                Confirmer
+                            </button>
+                        </form>
+                    }
+                    <a href="/Admin/FacturesAdmin/Pdf/@f.Id"
+                       class="btn btn-sm btn-danger ms-1">
+                        PDF
+                    </a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    </div>
+}

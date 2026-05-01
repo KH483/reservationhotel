@@ -1,0 +1,97 @@
+@model reservationhotel.Models.HotelAvecChambreViewModel
+@{ ViewData["Title"] = "Nouvel hôtel"; Layout = "_AdminLayout"; }
+
+<h3>Nouvel hôtel</h3>
+<div class="col-md-7">
+<form method="post" action="/Admin/HotelsAdmin/Create" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+    @* Informations hôtel *@
+    <h5 class="mb-3">Informations de l'hôtel</h5>
+
+    <div class="mb-3">
+        <label class="form-label">Nom *</label>
+        <input asp-for="Hotel.Nom" class="form-control" />
+        <span asp-validation-for="Hotel.Nom" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Adresse</label>
+        <input asp-for="Hotel.Adresse" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Ville</label>
+        <input asp-for="Hotel.Ville" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Étoiles (1-5)</label>
+        <input asp-for="Hotel.Etoiles" class="form-control" type="number" min="1" max="5" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Description</label>
+        <textarea asp-for="Hotel.Description" class="form-control" rows="3"></textarea>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Image de l'hôtel</label>
+        <input type="file" name="imageFile" class="form-control" accept="image/*"
+               onchange="previewImage(this)" />
+        <div class="mt-2" id="previewContainer" style="display:none;">
+            <img id="preview" src="#" alt="Aperçu" class="img-thumbnail" style="max-height:200px;" />
+        </div>
+        <small class="text-muted">Formats acceptés : JPG, PNG, WEBP, GIF</small>
+    </div>
+
+    <hr class="my-4" />
+
+    @* Première chambre *@
+    <h5 class="mb-3">Première chambre <span class="badge bg-warning text-dark">Obligatoire</span></h5>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Numéro *</label>
+            <input asp-for="ChambreNumero" class="form-control" placeholder="ex: 101" />
+            <span asp-validation-for="ChambreNumero" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Type</label>
+            <select asp-for="ChambreType" class="form-select"
+                    asp-items="Html.GetEnumSelectList<reservationhotel.Models.TypeChambre>()"></select>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Prix / nuit (DT) *</label>
+            <input asp-for="ChambrePrix" class="form-control" type="number" min="0" step="0.01" />
+            <span asp-validation-for="ChambrePrix" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Nombre de lits</label>
+            <input asp-for="ChambreLits" class="form-control" type="number" min="1" max="20" />
+        </div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Description de la chambre</label>
+        <textarea asp-for="ChambreDescription" class="form-control" rows="2"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a href="/Admin/HotelsAdmin" class="btn btn-secondary ms-2">Annuler</a>
+</form>
+</div>
+
+@section Scripts {
+<script>
+function previewImage(input) {
+    const container = document.getElementById('previewContainer');
+    const preview = document.getElementById('preview');
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            preview.src = e.target.result;
+            container.style.display = 'block';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+}

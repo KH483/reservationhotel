@@ -1,0 +1,389 @@
+﻿@model reservationhotel.Models.Hotel
+@{
+    ViewData["Title"] = Model.Nom;
+    Layout = "_Layout";
+    var saison   = (reservationhotel.Models.Saison?)ViewBag.SaisonActive;
+    var coef     = (decimal)ViewBag.Coefficient;
+    var services = (List<reservationhotel.Models.ServiceClient>)ViewBag.Services;
+    var regles   = (List<reservationhotel.Models.RegleReduction>)ViewBag.ReglesReduction;
+    var avisList = (List<reservationhotel.Models.Avis>)ViewBag.Avis;
+    var noteMoy  = (double)ViewBag.NoteMoyenne;
+    bool peutEvaluer = (bool)ViewBag.PeutEvaluer;
+    bool dejaEvalue  = (bool)ViewBag.DejaEvalue;
+
+    var servicesGratuits = services.Where(s => s.PrixParNuit == 0).ToList();
+    var servicesPay      = services.Where(s => s.PrixParNuit > 0).ToList();
+}
+
+<!-- Header hotel -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" class="img-fluid rounded"
+                 style="max-height:300px;width:100%;object-fit:cover;" alt="@Model.Nom" />
+        }
+    </div>
+    <div class="col-md-4">
+        <h2>@Model.Nom</h2>
+        <p class="text-warning fs-5 mb-1">@string.Concat(Enumerable.Repeat("⭐", Model.Etoiles))</p>
+        <p class="text-muted small">📍 @Model.Adresse, @Model.Ville</p>
+        <p>@Model.Description</p>
+        @if (noteMoy > 0)
+        {
+            <div class="d-flex align-items-center gap-2">
+                <span class="fs-4 fw-bold text-warning">@noteMoy.ToString("F1")</span>
+                <div>
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <span style="color:@(i <= Math.Round(noteMoy) ? "#f59e0b" : "#d1d5db"); font-size:1.2rem">★</span>
+                    }
+                    <small class="text-muted d-block">@avisList.Count avis</small>
+                </div>
+            </div>
+        }
+        @if (saison != null)
+        {
+            string bc = saison.Type == reservationhotel.Models.TypeSaison.HauteS ? "bg-danger"
+                      : saison.Type == reservationhotel.Models.TypeSaison.MoyenneS ? "bg-warning text-dark"
+                      : "bg-success";
+            <div class="mt-2">
+                <span class="badge @bc">@saison.Nom</span>
+                <small class="ms-1">Coefficient : <strong>x @coef.ToString("F2")</strong></small>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Services inclus gratuits -->
+@if (servicesGratuits.Any())
+{
+    <div class="mb-3">
+        <h6 class="text-success fw-bold">Services inclus gratuitement :</h6>
+        <div class="d-flex flex-wrap gap-2">
+        @foreach (var s in servicesGratuits)
+        {
+            <span class="badge bg-success fs-6 px-3 py-2">@s.Icone @s.Nom — Inclus</span>
+        }
+        </div>
+    </div>
+}
+
+<!-- Formulaire dates + services + chambres -->
+<form method="get" id="formHotel">
+    <div class="row g-2 mb-3 p-3 bg-light rounded">
+        <div class="col-md-4">
+            <label class="form-label fw-bold">Arrivee</label>
+            <input type="date" name="arrivee" id="inputArrivee" class="form-control"
+                   value="@ViewBag.Arrivee" required />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-bold">Depart</label>
+            <input type="date" name="depart" id="inputDepart" class="form-control"
+                   value="@ViewBag.Depart" required />
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">Verifier disponibilite</button>
+        </div>
+    </div>
+
+    @if (servicesPay.Any())
+    {
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-dark text-white fw-bold">
+                Services optionnels — choisissez ce que vous voulez ajouter
+            </div>
+            <div class="card-body p-0">
+                <div class="row g-0">
+                @foreach (var s in servicesPay)
+                {
+                    <div class="col-md-6">
+                        <label class="d-flex align-items-center px-3 py-2 border-bottom border-end w-100"
+                               style="cursor:pointer" for="opt_@s.Id">
+                            <input type="checkbox" class="form-check-input service-check me-3 flex-shrink-0"
+                                   id="opt_@s.Id"
+                                   data-prix="@s.PrixParNuit.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                                   data-nom="@s.Nom"
+                                   data-id="@s.Id" />
+                            <span class="fs-5 me-2">@s.Icone</span>
+                            <div class="flex-grow-1">
+                                <strong>@s.Nom</strong>
+                                <small class="text-muted d-block">@s.Description</small>
+                            </div>
+                            <span class="badge bg-primary ms-2 text-nowrap">+@s.PrixParNuit.ToString("F2") DT/nuit</span>
+                        </label>
+                    </div>
+                }
+                </div>
+            </div>
+            <div class="card-footer bg-light text-muted small">
+                Total services : <strong id="totalServicesAffiche">0.00 DT/nuit</strong>
+            </div>
+        </div>
+    }
+</form>
+
+<!-- Chambres disponibles -->
+<h4 class="mb-3">Chambres disponibles</h4>
+
+@if (!Model.Chambres.Any())
+{
+    <div class="alert alert-info">Aucune chambre disponible pour cette periode.</div>
+}
+else
+{
+    <div class="row g-3" id="listChambres">
+    @foreach (var c in Model.Chambres)
+    {
+        decimal prixNuit = Math.Round(c.PrixParNuit * coef, 2);
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm chambre-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h5 class="card-title mb-1">Chambre N°@c.Numero</h5>
+                        <span class="badge bg-info text-dark">@c.Type</span>
+                    </div>
+                    <p class="text-muted small mb-2">🛏 @c.NombreLits lit(s) — @c.Description</p>
+                    @if (coef != 1.0m)
+                    {
+                        <small class="text-muted"><s>@c.PrixParNuit.ToString("F2") DT</s> base</small><br />
+                    }
+                    <div class="fs-5 fw-bold text-primary">
+                        <span class="prix-chambre" data-base="@prixNuit.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)">
+                            @prixNuit.ToString("F2") DT
+                        </span>
+                        <small class="fs-6 text-muted fw-normal">/nuit</small>
+                    </div>
+                    <small class="text-muted prix-total-nuits"></small>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <button type="button" class="btn btn-success w-100 btn-reserver"
+                            data-chambre-id="@c.Id">
+                        Reserver
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+    </div>
+}
+
+<!-- Formulaire de reservation (soumis par JS) -->
+<form method="post" action="/Home/Reserver" id="formReserver" style="display:none">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="chambreId"    id="hidChambreId" />
+    <input type="hidden" name="dateArrivee"  id="hidArrivee" />
+    <input type="hidden" name="dateDepart"   id="hidDepart" />
+    <input type="hidden" name="observations" value="" />
+    <div id="hiddenServices"></div>
+</form>
+
+<!-- Section Avis -->
+<hr class="my-5" />
+<div class="row">
+    <div class="col-md-8">
+        <h4 class="mb-3">
+            Avis clients
+            @if (noteMoy > 0)
+            {
+                <span class="text-warning ms-2">@noteMoy.ToString("F1") / 5</span>
+                <small class="text-muted fs-6">(@avisList.Count avis)</small>
+            }
+        </h4>
+
+        @if (!avisList.Any())
+        {
+            <p class="text-muted">Aucun avis pour le moment. Soyez le premier à évaluer cet hôtel !</p>
+        }
+        else
+        {
+            @foreach (var a in avisList)
+            {
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>@(a.User?.NomComplet ?? "Client")</strong>
+                                <small class="text-muted ms-2">@a.DateAvis.ToString("dd/MM/yyyy")</small>
+                            </div>
+                            <div>
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <span style="color:@(i <= a.Note ? "#f59e0b" : "#d1d5db")">★</span>
+                                }
+                            </div>
+                        </div>
+                        <p class="mt-2 mb-0">@a.Commentaire</p>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <!-- Formulaire avis -->
+    <div class="col-md-4">
+        @if (peutEvaluer)
+        {
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-dark text-white fw-bold">Laisser un avis</div>
+                <div class="card-body">
+                    <form method="post" asp-action="AjouterAvis">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="hotelId" value="@Model.Id" />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Votre note</label>
+                            <div class="d-flex gap-2" id="starRating">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <label style="cursor:pointer; font-size:2rem; color:#d1d5db" class="star-label" data-val="@i">
+                                        ★
+                                        <input type="radio" name="note" value="@i" style="display:none" required />
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Votre commentaire</label>
+                            <textarea name="commentaire" class="form-control" rows="4"
+                                      placeholder="Partagez votre expérience..." required maxlength="1000"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100 fw-bold">
+                            Publier mon avis
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+        else if (dejaEvalue)
+        {
+            <div class="alert alert-success">Vous avez déjà évalué cet hôtel. Merci !</div>
+        }
+        else if (HttpContextAccessor.HttpContext?.Session.GetInt32("UserId") == null)
+        {
+            <div class="alert alert-info">
+                <a asp-controller="Auth" asp-action="Login">Connectez-vous</a> pour laisser un avis.
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-secondary small">
+                Vous pourrez évaluer cet hôtel après votre séjour.
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+<script>
+var coefSaison = @coef.ToString("F4", System.Globalization.CultureInfo.InvariantCulture);
+var reglesReduction = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+    (regles ?? new List<reservationhotel.Models.RegleReduction>())
+    .Where(r => r.Actif)
+    .OrderByDescending(r => r.PourcentageReduction)
+    .Select(r => new { r.NuitsMin, r.PourcentageReduction, r.Description })
+));
+
+function getNuits() {
+    var a = document.getElementById('inputArrivee').value;
+    var d = document.getElementById('inputDepart').value;
+    if (!a || !d) return 0;
+    var diff = (new Date(d) - new Date(a)) / 86400000;
+    return diff > 0 ? Math.floor(diff) : 0;
+}
+function getTotalServices() {
+    var total = 0;
+    document.querySelectorAll('.service-check:checked').forEach(function(cb) {
+        total += parseFloat(cb.dataset.prix);
+    });
+    return total;
+}
+function getReduction(nuits, avantRed) {
+    for (var i = 0; i < reglesReduction.length; i++)
+        if (nuits >= reglesReduction[i].nuitsMin)
+            return avantRed * (reglesReduction[i].pourcentageReduction / 100);
+    return 0;
+}
+function mettreAJourPrix() {
+    var nuits = getNuits();
+    var totalServices = getTotalServices();
+    var el = document.getElementById('totalServicesAffiche');
+    if (el) el.textContent = totalServices.toFixed(2) + ' DT/nuit';
+
+    document.querySelectorAll('.chambre-card').forEach(function(card) {
+        var spanPrix  = card.querySelector('.prix-chambre');
+        var spanTotal = card.querySelector('.prix-total-nuits');
+        var prixBase  = parseFloat(spanPrix.dataset.base);
+        var prixNuit  = prixBase + totalServices;
+        var avantRed  = prixNuit * nuits;
+        var reduction = getReduction(nuits, avantRed);
+        var total     = avantRed - reduction;
+        spanPrix.textContent = prixNuit.toFixed(2) + ' DT';
+        if (nuits > 0) {
+            var txt = nuits + ' nuit(s) = ' + total.toFixed(2) + ' DT';
+            if (reduction > 0) txt += ' (-' + reduction.toFixed(0) + ' DT)';
+            spanTotal.textContent = txt;
+        } else {
+            spanTotal.textContent = '';
+        }
+    });
+}
+document.querySelectorAll('.service-check').forEach(function(cb) {
+    cb.addEventListener('change', function() {
+        var label = this.closest('label');
+        if (label) label.style.background = this.checked ? '#e8f5e9' : '';
+        mettreAJourPrix();
+    });
+});
+document.getElementById('inputArrivee').addEventListener('change', mettreAJourPrix);
+document.getElementById('inputDepart').addEventListener('change', mettreAJourPrix);
+
+document.querySelectorAll('.btn-reserver').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        var chambreId = this.dataset.chambreId;
+        var arrivee   = document.getElementById('inputArrivee').value;
+        var depart    = document.getElementById('inputDepart').value;
+        if (!arrivee || !depart) { alert('Veuillez choisir les dates.'); return; }
+        if (new Date(depart) <= new Date(arrivee)) { alert('Date de depart invalide.'); return; }
+        document.getElementById('hidChambreId').value = chambreId;
+        document.getElementById('hidArrivee').value   = arrivee;
+        document.getElementById('hidDepart').value    = depart;
+        var hiddenDiv = document.getElementById('hiddenServices');
+        hiddenDiv.innerHTML = '';
+        document.querySelectorAll('.service-check:checked').forEach(function(cb) {
+            var input = document.createElement('input');
+            input.type = 'hidden'; input.name = 'servicesChoisis'; input.value = cb.dataset.id;
+            hiddenDiv.appendChild(input);
+        });
+        document.getElementById('formReserver').submit();
+    });
+});
+
+mettreAJourPrix();
+
+// Étoiles interactives
+var stars = document.querySelectorAll('.star-label');
+stars.forEach(function(star) {
+    star.addEventListener('mouseenter', function() {
+        var val = parseInt(this.dataset.val);
+        stars.forEach(function(s) {
+            s.style.color = parseInt(s.dataset.val) <= val ? '#f59e0b' : '#d1d5db';
+        });
+    });
+    star.addEventListener('mouseleave', function() {
+        var checked = document.querySelector('input[name="note"]:checked');
+        var val = checked ? parseInt(checked.value) : 0;
+        stars.forEach(function(s) {
+            s.style.color = parseInt(s.dataset.val) <= val ? '#f59e0b' : '#d1d5db';
+        });
+    });
+    star.addEventListener('click', function() {
+        var val = parseInt(this.dataset.val);
+        this.querySelector('input').checked = true;
+        stars.forEach(function(s) {
+            s.style.color = parseInt(s.dataset.val) <= val ? '#f59e0b' : '#d1d5db';
+        });
+    });
+});
+</script>
+}

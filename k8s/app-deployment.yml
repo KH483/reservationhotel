@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reservationhotel-app
+  namespace: reservationhotel
+  labels:
+    app: reservationhotel-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: reservationhotel-app
+  template:
+    metadata:
+      labels:
+        app: reservationhotel-app
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: reservationhotel
+          # L'image sera mise à jour automatiquement par le pipeline CI/CD
+          image: DOCKER_USERNAME/reservationhotel:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: ConnectionStrings__DefaultConnection
+              valueFrom:
+                secretKeyRef:
+                  name: reservationhotel-secrets
+                  key: ConnectionString
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: reservationhotel-service
+  namespace: reservationhotel
+  labels:
+    app: reservationhotel-app
+spec:
+  selector:
+    app: reservationhotel-app
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+  type: NodePort

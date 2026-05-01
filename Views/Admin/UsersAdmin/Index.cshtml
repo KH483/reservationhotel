@@ -1,0 +1,36 @@
+@model List<reservationhotel.Models.User>
+@{ ViewData["Title"] = "Utilisateurs"; Layout = "_AdminLayout"; }
+
+<h3 class="mb-3">Utilisateurs</h3>
+<table class="table table-hover bg-white shadow-sm rounded">
+    <thead class="table-dark">
+        <tr><th>Nom complet</th><th>Username</th><th>Email</th><th>Téléphone</th><th>Rôle</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var u in Model)
+    {
+        <tr>
+            <td>@u.NomComplet</td>
+            <td>@u.Username</td>
+            <td>@u.Email</td>
+            <td>@u.Telephone</td>
+            <td><span class="badge @(u.Role == "Admin" ? "bg-danger" : "bg-primary")">@u.Role</span></td>
+            <td class="text-nowrap">
+                <form method="post" action="/Admin/UsersAdmin/ToggleRole" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@u.Id" />
+                    <button type="submit" class="btn btn-sm btn-outline-warning">
+                        @(u.Role == "Admin" ? "→ User" : "→ Admin")
+                    </button>
+                </form>
+                <form method="post" action="/Admin/UsersAdmin/Supprimer" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@u.Id" />
+                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                        onclick="return confirm('Supprimer cet utilisateur ?')">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

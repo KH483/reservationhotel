@@ -1,0 +1,9 @@
+﻿@{
+    ViewData["Title"] = "Confirmation";
+    Layout = "_Layout";
+}
+<!-- Cette vue n'est plus utilisee directement.
+     La reservation se fait depuis la page Hotel via POST.
+     Redirection automatique vers MesReservations apres confirmation. -->
+<div class="alert alert-info">Redirection en cours...</div>
+<script>window.location.href = '/Home/MesReservations';</script>

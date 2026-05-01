@@ -1,0 +1,29 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.swp
+
+## Secrets — NE JAMAIS committer
+appsettings.Development.json
+appsettings.Production.json
+.env
+*.env
+secrets/
+
+## Docker
+docker/grafana/provisioning/dashboards/*.json
+
+## OS
+.DS_Store
+Thumbs.db
+
+## IDE
+.vscode/settings.json
+.idea/
+
+## Logs
+*.log
+logs/

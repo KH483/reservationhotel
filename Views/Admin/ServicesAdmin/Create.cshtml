@@ -1,0 +1,31 @@
+@model reservationhotel.Models.ServiceHotel
+@{ ViewData["Title"] = "Nouveau service"; Layout = "_AdminLayout";
+   var hotel = (reservationhotel.Models.Hotel)ViewBag.Hotel; }
+
+<h3>Nouveau service — @hotel?.Nom</h3>
+<div class="col-md-6">
+<form method="post" action="/Admin/ServicesAdmin/Create">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="HotelId" />
+    <div class="mb-3">
+        <label class="form-label">Nom du service *</label>
+        <input asp-for="Nom" class="form-control" placeholder="Ex: Piscine, Spa, Parking..." />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Icône (emoji)</label>
+        <input asp-for="Icone" class="form-control" placeholder="🏊" />
+        <small class="text-muted">Copiez un emoji : 🏊 💆 🅿️ 📶 🍳 🍽️ 🎾 🏋️</small>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Prix / nuit (DT)</label>
+        <input asp-for="PrixParNuit" class="form-control" type="number" step="0.01" min="0" />
+        <small class="text-muted">Mettre 0 si le service est inclus gratuitement</small>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Description</label>
+        <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a href="/Admin/ServicesAdmin/Hotel/@Model.HotelId" class="btn btn-secondary ms-2">Annuler</a>
+</form>
+</div>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body { margin: 0; }
+        .sidebar { width: 230px; min-height: 100vh; background: #1a1a2e; flex-shrink: 0; }
+        .sidebar .nav-link { color: #adb5bd; padding: .55rem 1rem; border-radius: 6px; font-size: .92rem; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { background: #0f3460; color: #fff; }
+        .main-content { background: #f4f6f9; min-height: 100vh; flex-grow: 1; padding: 1.5rem; }
+    </style>
+</head>
+<body>
+@{
+    var session = HttpContextAccessor.HttpContext?.Session;
+    var adminName = session?.GetString("UserName") ?? "Admin";
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+}
+<div class="d-flex">
+    <div class="sidebar p-3">
+        <a href="/Admin/Dashboard" class="text-white text-decoration-none d-block mb-4 ps-1">
+            <span class="fs-5 fw-bold">🏨 Admin Panel</span>
+        </a>
+        <nav class="nav flex-column gap-1">
+            <a class="nav-link @(ctrl == "Dashboard" ? "active" : "")" href="/Admin/Dashboard">
+                📊 Tableau de bord
+            </a>
+            <a class="nav-link @(ctrl == "HotelsAdmin" ? "active" : "")" href="/Admin/HotelsAdmin">
+                🏨 Hôtels
+            </a>
+            <a class="nav-link @(ctrl == "ChambresAdmin" ? "active" : "")" href="/Admin/ChambresAdmin">
+                🛏 Chambres
+            </a>
+            <a class="nav-link @(ctrl == "ReservationsAdmin" ? "active" : "")" href="/Admin/ReservationsAdmin">
+                📅 Réservations
+            </a>
+            <a class="nav-link @(ctrl == "FacturesAdmin" ? "active" : "")" href="/Admin/FacturesAdmin">
+                💰 Factures
+            </a>
+            <a class="nav-link @(ctrl == "UsersAdmin" ? "active" : "")" href="/Admin/UsersAdmin">
+                👥 Utilisateurs
+            </a>
+            <a class="nav-link @(ctrl == "SaisonsAdmin" ? "active" : "")" href="/Admin/SaisonsAdmin">
+                🗓️ Saisons tarifaires
+            </a>
+            <a class="nav-link @(ctrl == "TarifsAdmin" ? "active" : "")" href="/Admin/TarifsAdmin">
+                💲 Tarifs & Services
+            </a>
+            <a class="nav-link @(ctrl == "AvisAdmin" ? "active" : "")" href="/Admin/AvisAdmin">
+                ⭐ Avis clients
+            </a>
+            <hr class="border-secondary my-2" />
+            <a class="nav-link" href="/">🌐 Site public</a>
+            <a class="nav-link text-danger" asp-controller="Auth" asp-action="Logout">🚪 Déconnexion</a>
+        </nav>
+    </div>
+    <div class="main-content">
+        <div class="mb-3 text-muted small">
+            Connecté en tant que <strong>@adminName</strong>
+        </div>
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @RenderBody()
+    </div>
+</div>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

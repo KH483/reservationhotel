@@ -1,0 +1,29 @@
+﻿@model List<reservationhotel.Models.Chambre>
+@{ ViewData["Title"] = "Chambres"; Layout = "_AdminLayout"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Chambres</h3>
+    <a href="/Admin/ChambresAdmin/Create" class="btn btn-primary">+ Ajouter</a>
+</div>
+<table class="table table-hover bg-white shadow-sm rounded">
+    <thead class="table-dark">
+        <tr><th>Hôtel</th><th>N°</th><th>Type</th><th>Lits</th><th>Prix/nuit</th><th>Statut</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var c in Model)
+    {
+        <tr>
+            <td>@(c.Hotel?.Nom ?? $"#{c.HotelId}")</td>
+            <td>@c.Numero</td>
+            <td>@c.Type</td>
+            <td>@c.NombreLits</td>
+            <td>@c.PrixParNuit.ToString("F2") DT</td>
+            <td><span class="badge @(c.Statut == reservationhotel.Models.StatutChambre.Disponible ? "bg-success" : c.Statut == reservationhotel.Models.StatutChambre.Occupee ? "bg-danger" : "bg-warning")">@c.Statut</span></td>
+            <td>
+                <a href="/Admin/ChambresAdmin/Edit/@c.Id" class="btn btn-sm btn-outline-primary">Modifier</a>
+                <a href="/Admin/ChambresAdmin/Delete/@c.Id" class="btn btn-sm btn-outline-danger">Supprimer</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

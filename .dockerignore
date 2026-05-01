@@ -1,0 +1,14 @@
+**/.git
+**/.gitignore
+**/bin
+**/obj
+**/.vs
+**/.vscode
+**/node_modules
+**/*.user
+**/appsettings.Development.json
+Dockerfile
+.dockerignore
+README.md
+k8s/
+.github/

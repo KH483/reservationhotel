@@ -1,0 +1,10 @@
+@model reservationhotel.Models.Hotel
+@{ ViewData["Title"] = "Supprimer hôtel"; Layout = "_AdminLayout"; }
+
+<h3>Supprimer l'hôtel</h3>
+<div class="alert alert-danger">Confirmer la suppression de <strong>@Model.Nom</strong> ?</div>
+<form method="post" action="/Admin/HotelsAdmin/Delete/@Model.Id">
+    @Html.AntiForgeryToken()
+    <button type="submit" class="btn btn-danger">Supprimer</button>
+    <a href="/Admin/HotelsAdmin" class="btn btn-secondary ms-2">Annuler</a>
+</form>

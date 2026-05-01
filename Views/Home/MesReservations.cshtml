@@ -1,0 +1,86 @@
+﻿@model List<reservationhotel.Models.Reservation>
+@{
+    ViewData["Title"] = "Mes réservations";
+    Layout = "_Layout";
+}
+
+<h2 class="mb-4">Mes réservations</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Vous n'avez pas encore de réservation.
+        <a asp-action="Index" class="alert-link">Parcourir les hôtels</a>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+    @foreach (var r in Model)
+    {
+        string headerClass = r.Statut == reservationhotel.Models.StatutReservation.Confirmee ? "bg-success text-white"
+                           : r.Statut == reservationhotel.Models.StatutReservation.Annulee   ? "bg-danger text-white"
+                           : "bg-secondary text-white";
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header d-flex justify-content-between align-items-center @headerClass">
+                    <span class="fw-bold">Chambre N°@(r.Chambre?.Numero ?? "?")</span>
+                    <span class="badge bg-light text-dark">@r.Statut</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small mb-1">
+                        @(r.Chambre?.Type.ToString()) — @(r.Chambre?.Description)
+                    </p>
+                    <p class="mb-1">
+                        📅 @r.DateArrivee.ToString("dd/MM/yyyy") → @r.DateDepart.ToString("dd/MM/yyyy")
+                        <span class="text-muted small">(@r.NombreNuits nuit(s))</span>
+                    </p>
+                    <p class="fw-bold text-primary fs-5 mb-0">@r.MontantTotal.ToString("F2") DT</p>
+                    @if (!string.IsNullOrEmpty(r.Observations))
+                    {
+                        <p class="text-muted small mt-1 mb-0">💬 @r.Observations</p>
+                    }
+                </div>
+                @if (r.Statut == reservationhotel.Models.StatutReservation.Confirmee)
+                {
+                    int joursRestants = (r.DateArrivee.Date - DateTime.Today).Days;
+                    bool peutAnnuler  = joursRestants >= 2;
+
+                    <div class="card-footer bg-transparent">
+                        @if (peutAnnuler)
+                        {
+                            <form method="post" asp-action="AnnulerReservation">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm"
+                                    onclick="return confirm('Annuler cette réservation ?')">
+                                    Annuler la réservation
+                                </button>
+                                <small class="text-muted ms-2">
+                                    (@joursRestants jour(s) avant l'arrivée — annulation possible)
+                                </small>
+                            </form>
+                        }
+                        else
+                        {
+                            <button class="btn btn-outline-danger btn-sm" disabled>
+                                Annulation impossible
+                            </button>
+                            <small class="text-danger ms-2">
+                                @if (joursRestants <= 0)
+                                {
+                                    <span>Séjour en cours ou passé</span>
+                                }
+                                else
+                                {
+                                    <span>Arrivée dans @joursRestants jour(s) — délai de 2 jours dépassé</span>
+                                }
+                            </small>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    </div>
+}

@@ -1,0 +1,37 @@
+name: CD — Deploy via ArgoCD (GitOps)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "k8s/**"   # Déclenché uniquement quand les manifests changent
+
+jobs:
+  notify-argocd:
+    name: Notify ArgoCD Sync
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install ArgoCD CLI
+        run: |
+          curl -sSL -o /usr/local/bin/argocd \
+            https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-amd64
+          chmod +x /usr/local/bin/argocd
+
+      - name: Login to ArgoCD
+        run: |
+          argocd login ${{ secrets.ARGOCD_SERVER }} \
+            --username admin \
+            --password ${{ secrets.ARGOCD_PASSWORD }} \
+            --insecure
+
+      - name: Trigger ArgoCD Sync
+        run: |
+          argocd app sync reservationhotel --force
+          argocd app wait reservationhotel --health --timeout 120
+
+      - name: Check deployment status
+        run: argocd app get reservationhotel

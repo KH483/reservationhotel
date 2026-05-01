@@ -1,0 +1,249 @@
+﻿@{
+    ViewData["Title"] = "Tableau de bord";
+    Layout = "_AdminLayout";
+}
+
+<h3 class="mb-4">Tableau de bord</h3>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-2">
+        <a href="/Admin/HotelsAdmin" class="text-decoration-none">
+            <div class="card text-white bg-primary text-center p-3 h-100">
+                <div class="fs-2 fw-bold">@ViewBag.TotalHotels</div>
+                <div>Hôtels</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-2">
+        <a href="/Admin/ChambresAdmin" class="text-decoration-none">
+            <div class="card text-white bg-secondary text-center p-3 h-100">
+                <div class="fs-2 fw-bold">@ViewBag.TotalChambres</div>
+                <div>Chambres</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-white bg-success text-center p-3 h-100">
+            <div class="fs-2 fw-bold">@ViewBag.ChambresDisponibles</div>
+            <div>Disponibles</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <a href="/Admin/ReservationsAdmin" class="text-decoration-none">
+            <div class="card text-white bg-info text-center p-3 h-100">
+                <div class="fs-2 fw-bold">@ViewBag.TotalReservations</div>
+                <div>Réservations</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-2">
+        <a href="/Admin/UsersAdmin" class="text-decoration-none">
+            <div class="card text-white bg-dark text-center p-3 h-100">
+                <div class="fs-2 fw-bold">@ViewBag.TotalUsers</div>
+                <div>Utilisateurs</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-2">
+        <a href="/Admin/FacturesAdmin" class="text-decoration-none">
+            <div class="card text-white bg-warning text-center p-3 h-100">
+                <div class="fs-2 fw-bold text-dark">@ViewBag.NbPayees</div>
+                <div class="text-dark">Factures payées</div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Finances -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Chiffre d'affaires TTC</h6>
+                <p class="h3 fw-bold text-primary">@ViewBag.TotalTTC.ToString("F2") DT</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Montant encaissé</h6>
+                <p class="h3 fw-bold text-success">@ViewBag.Encaisse.ToString("F2") DT</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">En attente de paiement</h6>
+                <p class="h3 fw-bold text-warning">@((ViewBag.TotalTTC - ViewBag.Encaisse).ToString("F2")) DT</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Saison active -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-dark text-white d-flex justify-content-between">
+                <span>🗓️ Saisons tarifaires</span>
+                <a href="/Admin/SaisonsAdmin" class="text-white small">Gérer →</a>
+            </div>
+            <div class="card-body p-2">
+                @foreach (var s in (List<reservationhotel.Models.Saison>)ViewBag.Saisons)
+                {
+                    bool active = s.EstActive(DateTime.Today);
+                    string badge = s.Type == reservationhotel.Models.TypeSaison.HauteS ? "bg-danger"
+                                 : s.Type == reservationhotel.Models.TypeSaison.MoyenneS ? "bg-warning text-dark"
+                                 : "bg-success";
+                    <div class="d-flex justify-content-between align-items-center px-2 py-1 @(active ? "bg-light rounded fw-bold" : "")">
+                        <span>
+                            <span class="badge @badge me-1">@s.Type</span>
+                            @s.Nom
+                            @if (active) { <span class="badge bg-dark ms-1">Actuelle</span> }
+                        </span>
+                        <span class="text-muted small">@s.DebutMMdd → @s.FinMMdd &nbsp; × @s.Coefficient.ToString("F2")</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <span>📋 Dernières réservations</span>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-sm table-hover mb-0">
+                    <thead class="table-secondary">
+                        <tr><th>#</th><th>Chambre</th><th>Arrivée</th><th>Montant</th><th>Statut</th></tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var r in (List<reservationhotel.Models.Reservation>)ViewBag.DernieresReservations)
+                    {
+                        <tr>
+                            <td>@r.Id</td>
+                            <td>#@r.ChambreId</td>
+                            <td>@r.DateArrivee.ToString("dd/MM/yy")</td>
+                            <td>@r.MontantTotal.ToString("F2") DT</td>
+                            <td>
+                                <span class="badge @(r.Statut == reservationhotel.Models.StatutReservation.Confirmee ? "bg-success" : r.Statut == reservationhotel.Models.StatutReservation.Annulee ? "bg-danger" : "bg-secondary")">
+                                    @r.Statut
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Top hôtels -->
+@{
+    var topRes  = (List<(reservationhotel.Models.Hotel Hotel, int NbReservations)>)ViewBag.TopHotelsReservations;
+    var topAvis = (List<(reservationhotel.Models.Hotel Hotel, double NoteMoyenne, int NbAvis, List<reservationhotel.Models.Avis> Avis)>)ViewBag.TopHotelsAvis;
+}
+
+<!-- Hôtels les plus réservés -->
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                🏆 Hôtels les plus réservés
+            </div>
+            <div class="card-body p-0">
+                @if (!topRes.Any())
+                {
+                    <p class="text-muted p-3 mb-0">Aucune réservation enregistrée.</p>
+                }
+                else
+                {
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light">
+                            <tr><th style="width:40px">#</th><th>Hôtel</th><th>Ville</th><th class="text-center">Réservations</th></tr>
+                        </thead>
+                        <tbody>
+                        @{ int rankRes = 1; }
+                        @foreach (var (hotel, nb) in topRes)
+                        {
+                            string medal = rankRes == 1 ? "🥇" : rankRes == 2 ? "🥈" : rankRes == 3 ? "🥉" : $"{rankRes}.";
+                            <tr>
+                                <td>@medal</td>
+                                <td><a href="/Admin/HotelsAdmin/Edit/@hotel.Id" class="text-decoration-none fw-semibold">@hotel.Nom</a></td>
+                                <td class="text-muted small">@hotel.Ville</td>
+                                <td class="text-center"><span class="badge bg-primary rounded-pill">@nb</span></td>
+                            </tr>
+                            rankRes++;
+                        }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hôtels les mieux notés avec commentaires -->
+<div class="mb-4">
+    <h5 class="mb-3">⭐ Meilleurs hôtels — avis clients</h5>
+    @if (!topAvis.Any())
+    {
+        <div class="alert alert-secondary">Aucun avis enregistré.</div>
+    }
+    else
+    {
+        int rankAvis = 1;
+        foreach (var (hotel, moyenne, nbAvis, avisList) in topAvis)
+        {
+            string medal    = rankAvis == 1 ? "🥇" : rankAvis == 2 ? "🥈" : rankAvis == 3 ? "🥉" : $"{rankAvis}.";
+            string barColor = moyenne >= 4.5 ? "bg-success" : moyenne >= 3 ? "bg-warning" : "bg-danger";
+            int    barPct   = (int)(moyenne / 5.0 * 100);
+
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header d-flex align-items-center gap-3 bg-light">
+                    <span class="fs-4">@medal</span>
+                    <div class="flex-grow-1">
+                        <a href="/Admin/HotelsAdmin/Edit/@hotel.Id" class="fw-bold text-decoration-none fs-6">@hotel.Nom</a>
+                        @if (!string.IsNullOrEmpty(hotel.Ville))
+                        {
+                            <span class="text-muted small ms-2">📍 @hotel.Ville</span>
+                        }
+                    </div>
+                    <div class="text-end" style="min-width:120px">
+                        <div class="fw-bold fs-5 text-warning">@moyenne.ToString("F1") <span class="text-muted small">/ 5 ★</span></div>
+                        <div class="progress" style="height:6px">
+                            <div class="progress-bar @barColor" style="width:@barPct%"></div>
+                        </div>
+                        <div class="text-muted small mt-1">@nbAvis avis</div>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    @foreach (var av in avisList)
+                    {
+                        string starStr  = new string('★', av.Note) + new string('☆', 5 - av.Note);
+                        string starCls  = av.Note >= 4 ? "text-warning" : av.Note >= 3 ? "text-primary" : "text-danger";
+                        string clientNom = av.User?.NomComplet is { Length: > 0 } nc ? nc : "Client";
+                        <div class="d-flex gap-3 px-3 py-2 border-bottom">
+                            <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center flex-shrink-0"
+                                 style="width:38px;height:38px;font-size:14px;font-weight:600">
+                                @clientNom[0]
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-semibold small">@clientNom</span>
+                                    <span class="text-muted small">@av.DateAvis.ToString("dd/MM/yyyy")</span>
+                                </div>
+                                <div class="@starCls small">@starStr</div>
+                                <p class="mb-0 small text-secondary mt-1">@av.Commentaire</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            rankAvis++;
+        }
+    }
+</div>

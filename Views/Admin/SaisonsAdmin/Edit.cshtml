@@ -1,0 +1,35 @@
+@model reservationhotel.Models.Saison
+@{ ViewData["Title"] = "Modifier saison"; Layout = "_AdminLayout"; }
+
+<h3>Modifier — @Model.Nom</h3>
+<div class="col-md-6">
+<form method="post" action="/Admin/SaisonsAdmin/Edit/@Model.Id">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label class="form-label">Nom *</label>
+        <input asp-for="Nom" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Type</label>
+        <select asp-for="Type" class="form-select" asp-items="Html.GetEnumSelectList<reservationhotel.Models.TypeSaison>()"></select>
+    </div>
+    <div class="row">
+        <div class="col mb-3">
+            <label class="form-label">Début (MM-dd)</label>
+            <input asp-for="DebutMMdd" class="form-control" />
+        </div>
+        <div class="col mb-3">
+            <label class="form-label">Fin (MM-dd)</label>
+            <input asp-for="FinMMdd" class="form-control" />
+        </div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Coefficient</label>
+        <input asp-for="Coefficient" class="form-control" type="number" step="0.01" min="0.1" max="5" />
+        <small class="text-muted">1.0 = prix normal | 1.5 = +50% | 0.8 = -20%</small>
+    </div>
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a href="/Admin/SaisonsAdmin" class="btn btn-secondary ms-2">Annuler</a>
+</form>
+</div>

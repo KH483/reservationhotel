@@ -1,0 +1,71 @@
+@model reservationhotel.Models.Hotel
+@{ ViewData["Title"] = "Modifier hôtel"; Layout = "_AdminLayout"; }
+
+<h3>Modifier — @Model.Nom</h3>
+<div class="col-md-7">
+<form method="post" action="/Admin/HotelsAdmin/Edit/@Model.Id" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="ImageUrl" />
+
+    <div class="mb-3">
+        <label class="form-label">Nom *</label>
+        <input asp-for="Nom" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Adresse</label>
+        <input asp-for="Adresse" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Ville</label>
+        <input asp-for="Ville" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Étoiles (1-5)</label>
+        <input asp-for="Etoiles" class="form-control" type="number" min="1" max="5" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Description</label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Changer l'image</label>
+
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <div class="mb-2">
+                <img src="@Model.ImageUrl" alt="Image actuelle"
+                     class="img-thumbnail" style="max-height:150px;" />
+                <small class="text-muted d-block mt-1">Image actuelle — laissez vide pour la conserver</small>
+            </div>
+        }
+
+        <input type="file" name="imageFile" class="form-control" accept="image/*"
+               onchange="previewImage(this)" />
+        <div class="mt-2" id="previewContainer" style="display:none;">
+            <img id="preview" src="#" alt="Aperçu" class="img-thumbnail" style="max-height:200px;" />
+        </div>
+        <small class="text-muted">Formats acceptés : JPG, PNG, WEBP, GIF</small>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a href="/Admin/HotelsAdmin" class="btn btn-secondary ms-2">Annuler</a>
+</form>
+</div>
+
+@section Scripts {
+<script>
+function previewImage(input) {
+    const container = document.getElementById('previewContainer');
+    const preview = document.getElementById('preview');
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            preview.src = e.target.result;
+            container.style.display = 'block';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+}

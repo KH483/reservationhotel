@@ -1,0 +1,61 @@
+﻿@model List<reservationhotel.Models.Hotel>
+@{
+    ViewData["Title"] = "Nos Hôtels";
+    Layout = "_Layout";
+}
+
+<!-- Hero -->
+<div class="p-5 mb-4 rounded-3 text-white" style="background: linear-gradient(135deg,#1a1a2e,#0f3460);">
+    <div class="container-fluid py-3">
+        <h1 class="display-5 fw-bold">Trouvez votre hôtel idéal</h1>
+        <p class="col-md-8 fs-5">Des séjours inoubliables à portée de clic.</p>
+        <form method="get" class="row g-2 mt-2">
+            <div class="col-md-4">
+                <input type="text" name="ville" class="form-control form-control-lg" placeholder="Ville..." value="@ViewBag.Ville" />
+            </div>
+            <div class="col-md-3">
+                <select name="etoiles" class="form-select form-select-lg">
+                    <option value="">Toutes les étoiles</option>
+                    @for (int i = 5; i >= 1; i--)
+                    {
+                        if (ViewBag.Etoiles == i) {
+                            <option value="@i" selected>@i ⭐</option>
+                        } else {
+                            <option value="@i">@i ⭐</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-warning btn-lg w-100">Rechercher</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<h3 class="mb-4">@Model.Count hôtel(s) disponible(s)</h3>
+
+<div class="row g-4">
+@foreach (var h in Model)
+{
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            @if (!string.IsNullOrEmpty(h.ImageUrl))
+            {
+                <img src="@h.ImageUrl" class="card-img-top" style="height:200px;object-fit:cover;" alt="@h.Nom" />
+            }
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <h5 class="card-title">@h.Nom</h5>
+                    <span class="text-warning">@string.Concat(Enumerable.Repeat("⭐", h.Etoiles))</span>
+                </div>
+                <p class="text-muted small mb-1">📍 @h.Ville</p>
+                <p class="card-text small">@h.Description</p>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a asp-action="Hotel" asp-route-id="@h.Id" class="btn btn-primary w-100">Voir les chambres</a>
+            </div>
+        </div>
+    </div>
+}
+</div>

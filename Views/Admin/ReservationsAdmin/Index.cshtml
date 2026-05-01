@@ -1,0 +1,44 @@
+﻿@model List<reservationhotel.Models.Reservation>
+@{ ViewData["Title"] = "Réservations"; Layout = "_AdminLayout"; }
+
+<h3 class="mb-3">Réservations</h3>
+<div class="table-responsive">
+<table class="table table-hover bg-white shadow-sm rounded">
+    <thead class="table-dark">
+        <tr><th>#</th><th>Utilisateur</th><th>Hôtel / Chambre</th><th>Arrivée</th><th>Départ</th><th>Nuits</th><th>Montant</th><th>Statut</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        var users = (Dictionary<int, string>)ViewBag.Users;
+        string userName = r.UserId.HasValue && users.ContainsKey(r.UserId.Value) ? users[r.UserId.Value] : "—";
+        <tr>
+            <td>@r.Id</td>
+            <td>@userName</td>
+            <td>@(r.Chambre?.Hotel?.Nom ?? "—") / N°@(r.Chambre?.Numero ?? "?")</td>
+            <td>@r.DateArrivee.ToString("dd/MM/yyyy")</td>
+            <td>@r.DateDepart.ToString("dd/MM/yyyy")</td>
+            <td>@r.NombreNuits</td>
+            <td>@r.MontantTotal.ToString("F2") DT</td>
+            <td>
+                <span class="badge @(r.Statut == reservationhotel.Models.StatutReservation.Confirmee ? "bg-success" : r.Statut == reservationhotel.Models.StatutReservation.Annulee ? "bg-danger" : "bg-secondary")">
+                    @r.Statut
+                </span>
+            </td>
+            <td class="text-nowrap">
+                <a href="/Admin/ReservationsAdmin/Details/@r.Id" class="btn btn-sm btn-outline-info">Détails</a>
+                @if (r.Statut == reservationhotel.Models.StatutReservation.Confirmee)
+                {
+                    <form method="post" action="/Admin/ReservationsAdmin/Annuler" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@r.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                            onclick="return confirm('Annuler cette réservation ?')">Annuler</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
